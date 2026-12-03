@@ -259,6 +259,14 @@ jobs:
           run_ssh "cat > /etc/containers/systemd/users/$uid/portfolio-site.container" \
             < src/deploy/portfolio-site.container
           run_ssh "systemctl --user --machine=site@.host daemon-reload"
+          # Fail before installing units whose --key-type the pinned lego rejects.
+          for f in portfolio-certs-issue.service portfolio-certs-renew.service; do
+            key_type=$(grep -o -- '--key-type [^ ]*' "src/deploy/$f" | cut -d' ' -f2 || true)
+            [ -n "$key_type" ] || continue
+            if run_ssh "timeout 5 /usr/local/bin/lego run --key-type $key_type --server https://127.0.0.1:1/directory --accept-tos --email check@example.com --dns manual --domains example.com --path /tmp/lego-keycheck 2>&1; rm -rf /tmp/lego-keycheck" | grep -q 'unsupported key type'; then
+              echo "$f: lego rejects --key-type $key_type"; exit 1
+            fi
+          done
           # Safe pre-credential: the units' ConditionPathExists skip cleanly.
           for unit in portfolio-certs-renew.timer portfolio-certs-renew.service \
                       portfolio-certs-install.service portfolio-certs-issue.service; do
