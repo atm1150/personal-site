@@ -31,14 +31,13 @@ allow = [
 ]
 
 [advisories]
-# Deliberate exceptions only, one justification per entry. Both entries are
-# informational "unmaintained" advisories, not vulnerabilities, on compile-time
-# proc-macro helpers pulled in by the Leptos macro stack: they never run in the
-# deployed server, and dropping them is not possible without leaving Leptos.
+# Deliberate exceptions only, one justification per entry. The entry is an
+# informational "unmaintained" advisory, not a vulnerability, on a compile-time
+# proc-macro helper pulled in by the Leptos macro stack: it never runs in the
+# deployed server, and dropping it is not possible without leaving Leptos.
 # Revisit on Leptos upgrades.
 ignore = [
     { id = "RUSTSEC-2024-0436", reason = "paste is unmaintained; build-time dep via leptos -> either_of" },
-    { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2 is unmaintained; build-time dep via leptos_macro" },
 ]
 
 [bans]
